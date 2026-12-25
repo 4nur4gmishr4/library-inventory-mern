@@ -1,7 +1,7 @@
 node_modules/
-.env
 dist/
-build/
-.DS_Store
-*.pdf
-
+playwright-report/
+test-results/
+.env
+.env.*
+*.local
