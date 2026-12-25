@@ -41,11 +41,17 @@ test("catalog, members, checkout, return, hydration, backup and clear", async ({
   expect(file).toBeTruthy();
   await page.getByRole("button", { name: "Clear library" }).click();
   await page.getByRole("button", { name: "Clear all", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Local library cleared.",
+  );
+  await expect(page.getByRole("dialog")).toBeHidden();
   await page.locator("#import").setInputFiles(file!);
   await expect(page.getByRole("dialog")).toContainText(
     "1 titles, 1 members and 1 loans",
   );
   await page.getByRole("button", { name: "Replace library" }).click();
+  await expect(page.getByRole("status")).toContainText("Backup restored.");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("button", { name: "Catalog", exact: true }).click();
   await expect(page.getByText("Testing Systems")).toBeVisible();
   await page.getByRole("searchbox").fill("absent");
