@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. Data is stored in IndexedDB in the current browser profile.
+Open the localhost URL printed by Vite. Data is stored in IndexedDB in the current browser profile. Offline caching is enabled only in the production build.
 
 ## Use the library
 
@@ -40,5 +40,7 @@ The browser suite runs the production build via Vite preview. Set `CHROMIUM_PATH
 ## Implementation
 
 TypeScript, Vite, native CSS, IndexedDB, Node test runner and Playwright. Relative build paths work on repository-based GitHub Pages. See [design and test notes](docs/ENGINEERING.md) for architecture, invariants, deployment and privacy.
+
+On a production HTTPS site, open Stacks online once and wait for **Offline ready**. It can then reopen without a connection, and compatible browsers can install it from their own menu. An update becomes active after all Stacks tabs close. Browser storage eviction or clearing data can remove the app cache and records; keep a backup.
 
 This application is a single-device, browser-local project, not a shared school library service. It does not authenticate staff or synchronise records between devices.

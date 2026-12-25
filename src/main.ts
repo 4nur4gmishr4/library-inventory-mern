@@ -1,6 +1,7 @@
 import "./style.css";
 import * as D from "./domain";
 import { Store } from "./storage";
+import { enableOffline, offlineLabel, offlineDetail } from "./offline";
 type View = "overview" | "catalog" | "members" | "loans" | "settings";
 const store = new Store();
 const app = document.querySelector<HTMLDivElement>("#app")!,
@@ -106,7 +107,7 @@ function shell(content: string) {
     )
     .join(
       "",
-    )}</nav><div class="sidebar-bottom"><div class="local"><span></span><div><b>Local workspace</b><small>Data stays on this device</small></div></div><button class="theme" data-action="theme">${icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon")}<span>Switch theme</span></button></div></aside><div class="workspace"><header class="topbar"><div class="crumb">Workspace <span>/</span> <b>${nav[view]}</b></div><span class="badge local-badge"><i></i> On-device</span></header><main id="main" tabindex="-1">${content}</main><footer>Stacks <span>·</span> Maintained by Anurag Mishra</footer></div></div>`;
+    )}</nav><div class="sidebar-bottom"><div class="local"><span></span><div><b>Local workspace</b><small>Data stays on this device</small></div></div><button class="theme" data-action="theme">${icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon")}<span>Switch theme</span></button></div></aside><div class="workspace"><header class="topbar"><div class="crumb">Workspace <span>/</span> <b>${nav[view]}</b></div><span class="badge local-badge"><i></i> <span data-offline-status aria-live="polite">${offlineLabel()}</span></span></header><main id="main" tabindex="-1">${content}</main><footer>Stacks <span>·</span> Maintained by Anurag Mishra</footer></div></div>`;
 }
 function heading(label: string, desc: string, actions = "") {
   return `<div class="heading"><div><div class="eyebrow">LIBRARY / ${nav[view].toUpperCase()}</div><h1>${label}</h1><p>${desc}</p></div><div class="actions">${actions}</div></div>`;
@@ -321,7 +322,7 @@ function loans() {
 function settings() {
   return (
     heading("Settings", "Control appearance and keep your local data safe.") +
-    `<div class="settings-list">${panel("Appearance", "Choose a comfortable reading environment.", `<div class="setting-row"><div><b>Color theme</b><p>Light and dark mode are saved in this browser.</p></div>${button("Switch theme", "theme", "secondary")}</div>`)}${panel("Backup & restore", "Backups include books, members and circulation history.", `<div class="setting-row"><div><b>Export library</b><p>Download a JSON backup. Keep it private.</p></div>${button("Export JSON", "export", "secondary")}</div><div class="setting-row"><div><b>Restore from backup</b><p>Review and confirm before replacing all records.</p></div><label class="button secondary upload">Choose JSON<input id="import" type="file" accept=".json,application/json"></label></div>`)}${panel("Data storage", "No account, server, analytics or external data transfer.", `<div class="setting-row"><div><b>Clear local records</b><p>Permanently removes this library from this browser. Export first.</p></div>${button("Clear library", "clear", "danger-button")}</div>`)}</div>`
+    `<div class="settings-list">${panel("Appearance", "Choose a comfortable reading environment.", `<div class="setting-row"><div><b>Color theme</b><p>Light and dark mode are saved in this browser.</p></div>${button("Switch theme", "theme", "secondary")}</div>`)}${panel("Backup & restore", "Backups include books, members and circulation history.", `<div class="setting-row"><div><b>Export library</b><p>Download a JSON backup. Keep it private.</p></div>${button("Export JSON", "export", "secondary")}</div><div class="setting-row"><div><b>Restore from backup</b><p>Review and confirm before replacing all records.</p></div><label class="button secondary upload">Choose JSON<input id="import" type="file" accept=".json,application/json"></label></div>`)}${panel("Data storage", "No account, server, analytics or external data transfer.", `<div class="setting-row"><div><b>Clear local records</b><p>Permanently removes this library from this browser. Export first.</p></div>${button("Clear library", "clear", "danger-button")}</div>`)}${panel("Offline access", "Install Stacks from your browser if it offers an install option.", `<div class="setting-row"><div><b data-offline-status>${offlineLabel()}</b><p data-offline-detail>${offlineDetail()}</p></div></div>`)}</div>`
   );
 }
 function render(focus = false) {
@@ -685,3 +686,5 @@ store
     );
     showError(e);
   });
+
+void enableOffline();

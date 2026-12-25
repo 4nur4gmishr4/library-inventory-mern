@@ -126,3 +126,70 @@ test("edit, duplicate prevention, retained history, pagination, invalid backup a
   await page.getByRole("button", { name: "Catalog" }).click();
   await expect(page.getByText("1–10 of 11")).toBeVisible();
 });
+
+test("installed offline shell reopens persisted records and does not cache backups", async ({
+  page,
+  context,
+}) => {
+  const external: string[] = [];
+  context.on("request", (request) => {
+    if (
+      !request.url().startsWith("http://127.0.0.1:4179/") &&
+      !request.url().startsWith("blob:") &&
+      !request.url().startsWith("data:")
+    )
+      external.push(request.url());
+  });
+  await page.goto("/");
+  await expect(page.getByText("Offline ready", { exact: true })).toBeVisible();
+  await expect(page.locator("link[rel=manifest]")).toHaveAttribute(
+    "href",
+    "./manifest.webmanifest",
+  );
+  await page.getByRole("button", { name: "Add book", exact: true }).click();
+  await page.getByLabel("Title", { exact: true }).fill("Offline field guide");
+  await page.getByLabel("Author", { exact: true }).fill("Fictional author");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Book added.");
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText("Offline mode", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Catalog", exact: true }).click();
+  await expect(
+    page.getByText("Offline field guide", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.getByLabel("Title", { exact: true }).fill("Offline revised guide");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(
+    page.getByText("Offline revised guide", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const downloaded = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export JSON" }).click();
+  expect((await downloaded).suggestedFilename()).toMatch(/^stacks-backup-/);
+  const cached = await page.evaluate(async () => {
+    const keys = await caches.keys();
+    return (
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith("stacks-shell:"))
+          .map(async (key) =>
+            (await (await caches.open(key)).keys()).map((req) => req.url),
+          ),
+      )
+    ).flat();
+  });
+  expect(cached.some((url) => url.endsWith("/index.html"))).toBeTruthy();
+  expect(
+    cached.some((url) => url.endsWith(".json") || url.includes("backup")),
+  ).toBeFalsy();
+  await context.setOffline(false);
+  await page.reload();
+  await expect(page.getByText("Offline ready", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Catalog", exact: true }).click();
+  await expect(
+    page.getByText("Offline revised guide", { exact: true }),
+  ).toBeVisible();
+  expect(external).toEqual([]);
+});

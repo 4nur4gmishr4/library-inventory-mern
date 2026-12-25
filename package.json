@@ -12,9 +12,10 @@
     "check": "tsc --noEmit"
   },
   "devDependencies": {
-    "vite": "^7.0.0",
-    "typescript": "^5.9.3",
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^22.20.8",
     "fake-indexeddb": "^6.2.4",
-    "@playwright/test": "^1.58.0"
+    "typescript": "^5.9.3",
+    "vite": "^7.0.0"
   }
 }

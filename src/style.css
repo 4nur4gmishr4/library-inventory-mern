@@ -909,3 +909,7 @@ dialog::backdrop {
     font-size: 10px;
   }
 }
+.local-badge [data-offline-state="unavailable"],
+.local-badge [data-offline-state="preparing"] {
+  color: var(--muted);
+}

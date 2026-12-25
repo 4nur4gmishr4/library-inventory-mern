@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Stacks — Library Inventory",
+  "short_name": "Stacks",
+  "description": "A local-first catalog and circulation workspace.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7f3",
+  "theme_color": "#25361a",
+  "icons": [
+    {
+      "src": "icons/stacks-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/stacks-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
